@@ -25,9 +25,19 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState(new Date());
+  const [currentTime, setCurrentTime] = useState(new Date());
 
   useEffect(() => {
     fetchReminders();
+  }, []);
+
+  // Update current time every second for live countdown
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 1000);
+
+    return () => clearInterval(timer);
   }, []);
 
   const fetchReminders = async () => {
@@ -62,34 +72,41 @@ export default function Dashboard() {
   };
 
   const getTimeRemaining = (datetime: string) => {
-    const now = new Date();
     const reminderDate = new Date(datetime);
-    const diffMs = reminderDate.getTime() - now.getTime();
+    const diffMs = reminderDate.getTime() - currentTime.getTime();
 
     if (diffMs < 0) {
-      return { text: "Past due", color: "text-red-600 dark:text-red-400", isPast: true };
+      return { text: "Completed", color: "text-red-600 dark:text-green-400", isPast: true };
     }
 
-    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-    const diffHours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+    const diffSeconds = Math.floor(diffMs / 1000);
+    const diffDays = Math.floor(diffSeconds / (60 * 60 * 24));
+    const diffHours = Math.floor((diffSeconds % (60 * 60 * 24)) / (60 * 60));
+    const diffMinutes = Math.floor((diffSeconds % (60 * 60)) / 60);
+    const remainingSeconds = diffSeconds % 60;
 
     if (diffDays > 0) {
       return {
-        text: `in ${diffDays}d ${diffHours}h`,
+        text: `${diffDays}d ${diffHours}h ${diffMinutes}m`,
         color: "text-slate-600 dark:text-slate-400",
         isPast: false
       };
     } else if (diffHours > 0) {
       return {
-        text: `in ${diffHours}h ${diffMinutes}m`,
+        text: `${diffHours}h ${diffMinutes}m ${remainingSeconds}s`,
         color: "text-indigo-600 dark:text-indigo-400",
+        isPast: false
+      };
+    } else if (diffMinutes > 0) {
+      return {
+        text: `${diffMinutes}m ${remainingSeconds}s`,
+        color: "text-orange-600 dark:text-orange-400",
         isPast: false
       };
     } else {
       return {
-        text: `in ${diffMinutes}m`,
-        color: "text-orange-600 dark:text-orange-400",
+        text: `${remainingSeconds}s`,
+        color: "text-red-600 dark:text-red-400",
         isPast: false
       };
     }
@@ -118,7 +135,7 @@ export default function Dashboard() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "pending":
+      case "scheduled":
         return "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400";
       case "completed":
         return "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400";
