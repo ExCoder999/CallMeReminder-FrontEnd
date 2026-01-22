@@ -15,7 +15,7 @@ interface Reminder {
 }
 
 type ViewMode = "card" | "calendar";
-type StatusFilter = "all" | "pending" | "completed" | "failed";
+type StatusFilter = "all" | "scheduled" | "completed" | "failed";
 
 export default function Dashboard() {
   const [reminders, setReminders] = useState<Reminder[]>([]);
@@ -76,7 +76,7 @@ export default function Dashboard() {
     const diffMs = reminderDate.getTime() - currentTime.getTime();
 
     if (diffMs < 0) {
-      return { text: "Completed", color: "text-red-600 dark:text-green-400", isPast: true };
+      return { text: "Completed", color: "text-green-600 dark:text-green-400", isPast: true };
     }
 
     const diffSeconds = Math.floor(diffMs / 1000);
@@ -171,14 +171,13 @@ export default function Dashboard() {
   const filteredReminders = getFilteredReminders();
 
   const upcomingReminders = filteredReminders
-    .filter((r) => new Date(r.reminder_datetime) > new Date())
     .sort((a, b) => new Date(a.reminder_datetime).getTime() - new Date(b.reminder_datetime).getTime());
 
   // Get counts for each status
   const getStatusCounts = () => {
     return {
       all: reminders.length,
-      pending: reminders.filter((r) => r.status === "pending").length,
+      scheduled: reminders.filter((r) => r.status === "scheduled").length,
       completed: reminders.filter((r) => r.status === "completed").length,
       failed: reminders.filter((r) => r.status === "failed").length,
     };
@@ -638,20 +637,20 @@ export default function Dashboard() {
           </button>
           
           <button
-            onClick={() => setStatusFilter("pending")}
+            onClick={() => setStatusFilter("scheduled")}
             className={`px-5 py-2.5 rounded-full font-semibold text-sm transition-all ${
-              statusFilter === "pending"
+              statusFilter === "scheduled"
                 ? "bg-blue-600 text-white shadow-lg shadow-blue-500/30"
                 : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600 hover:border-blue-300 dark:hover:border-blue-700"
             }`}
           >
             Scheduled
             <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${
-              statusFilter === "pending"
+              statusFilter === "scheduled"
                 ? "bg-white/20"
                 : "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400"
             }`}>
-              {statusCounts.pending}
+              {statusCounts.scheduled}
             </span>
           </button>
           
