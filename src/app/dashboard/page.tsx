@@ -21,6 +21,7 @@ export default function Dashboard() {
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [viewMode, setViewMode] = useState<ViewMode>("card");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState(new Date());
@@ -130,10 +131,24 @@ export default function Dashboard() {
 
   // Filter reminders based on status
   const getFilteredReminders = () => {
-    if (statusFilter === "all") {
-      return reminders;
+    let filtered = reminders;
+    
+    // Apply status filter
+    if (statusFilter !== "all") {
+      filtered = filtered.filter((r) => r.status === statusFilter);
     }
-    return reminders.filter((r) => r.status === statusFilter);
+    
+    // Apply search filter
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter(
+        (r) =>
+          r.title.toLowerCase().includes(query) ||
+          r.message.toLowerCase().includes(query)
+      );
+    }
+    
+    return filtered;
   };
 
   const filteredReminders = getFilteredReminders();
@@ -291,24 +306,90 @@ export default function Dashboard() {
 
   const renderCardView = () => {
     if (upcomingReminders.length === 0) {
-      return (
-        <div className="text-center py-16">
-          <div className="w-24 h-24 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg className="w-12 h-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-            </svg>
+      // Different empty states based on context
+      if (searchQuery.trim()) {
+        return (
+          <div className="text-center py-20">
+            <div className="relative inline-block mb-6">
+              <div className="w-32 h-32 bg-gradient-to-br from-indigo-100 to-purple-100 dark:from-indigo-900/30 dark:to-purple-900/30 rounded-full flex items-center justify-center mx-auto">
+                <svg className="w-16 h-16 text-indigo-400 dark:text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <div className="absolute -top-2 -right-2 w-12 h-12 bg-yellow-400 dark:bg-yellow-500 rounded-full flex items-center justify-center transform rotate-12">
+                <span className="text-2xl">🔍</span>
+              </div>
+            </div>
+            <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">
+              No matches found
+            </h3>
+            <p className="text-lg text-slate-600 dark:text-slate-400 mb-6 max-w-md mx-auto">
+              We couldn't find any reminders matching "<span className="font-semibold text-indigo-600 dark:text-indigo-400">{searchQuery}</span>"
+            </p>
+            <button
+              onClick={() => setSearchQuery("")}
+              className="px-6 py-3 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full font-semibold border border-slate-300 dark:border-slate-600 transition-all hover:scale-105 shadow-lg"
+            >
+              Clear Search
+            </button>
           </div>
-          <h3 className="text-xl font-semibold text-slate-900 dark:text-white mb-2">
-            No upcoming reminders
+        );
+      }
+      
+      if (statusFilter !== "all") {
+        return (
+          <div className="text-center py-20">
+            <div className="relative inline-block mb-6">
+              <div className="w-32 h-32 bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-700 rounded-full flex items-center justify-center mx-auto">
+                <svg className="w-16 h-16 text-slate-400 dark:text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                </svg>
+              </div>
+            </div>
+            <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">
+              No {statusFilter} reminders
+            </h3>
+            <p className="text-lg text-slate-600 dark:text-slate-400 mb-6 max-w-md mx-auto">
+              You don't have any {statusFilter} reminders at the moment
+            </p>
+            <button
+              onClick={() => setStatusFilter("all")}
+              className="px-6 py-3 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full font-semibold border border-slate-300 dark:border-slate-600 transition-all hover:scale-105 shadow-lg"
+            >
+              View All Reminders
+            </button>
+          </div>
+        );
+      }
+      
+      return (
+        <div className="text-center py-20">
+          <div className="relative inline-block mb-6">
+            <div className="w-32 h-32 bg-gradient-to-br from-indigo-100 to-purple-100 dark:from-indigo-900/30 dark:to-purple-900/30 rounded-full flex items-center justify-center mx-auto animate-pulse">
+              <svg className="w-16 h-16 text-indigo-400 dark:text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+            </div>
+            <div className="absolute -top-2 -right-2 w-12 h-12 bg-gradient-to-br from-yellow-400 to-orange-400 dark:from-yellow-500 dark:to-orange-500 rounded-full flex items-center justify-center animate-bounce shadow-lg">
+              <span className="text-2xl">✨</span>
+            </div>
+          </div>
+          <h3 className="text-3xl font-bold mb-3">
+            <span className="bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-indigo-400 dark:to-purple-400 bg-clip-text text-transparent">
+              No reminders yet
+            </span>
           </h3>
-          <p className="text-slate-600 dark:text-slate-400 mb-6">
-            Create your first reminder to get started
+          <p className="text-lg text-slate-600 dark:text-slate-400 mb-8 max-w-md mx-auto">
+            Get started by creating your first reminder. We'll make sure you never miss what matters!
           </p>
           <Link
             href="/create"
-            className="inline-block px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-full font-semibold shadow-lg transition-all hover:scale-105"
+            className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-full font-semibold shadow-lg shadow-indigo-500/30 transition-all hover:scale-105 hover:shadow-xl"
           >
-            Create Reminder
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            </svg>
+            Create Your First Reminder
           </Link>
         </div>
       );
@@ -488,6 +569,34 @@ export default function Dashboard() {
               </svg>
               Calendar
             </button>
+          </div>
+        </div>
+
+        {/* Search Bar */}
+        <div className="mb-6">
+          <div className="relative max-w-2xl">
+            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+              <svg className="h-5 w-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+            <input
+              type="text"
+              placeholder="Search reminders by title or message..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-11 pr-4 py-3 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery("")}
+                className="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+              >
+                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            )}
           </div>
         </div>
 
