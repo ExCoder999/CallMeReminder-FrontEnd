@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Home() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950">
@@ -14,9 +16,9 @@ export default function Home() {
               RemindMe
             </span>
           </div>
-          <button className="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-full font-semibold shadow-lg shadow-indigo-500/30 transition-all duration-300 hover:shadow-xl hover:shadow-indigo-500/40 hover:scale-105">
+          <Link href="/create" className="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-full font-semibold shadow-lg shadow-indigo-500/30 transition-all duration-300 hover:shadow-xl hover:shadow-indigo-500/40 hover:scale-105">
             Get Started
-          </button>
+          </Link>
         </nav>
       </header>
 
@@ -47,12 +49,12 @@ export default function Home() {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <button className="group px-8 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-full font-semibold text-lg shadow-2xl shadow-indigo-500/40 transition-all duration-300 hover:shadow-indigo-500/60 hover:scale-105">
+              <Link href="/create" className="group px-8 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-full font-semibold text-lg shadow-2xl shadow-indigo-500/40 transition-all duration-300 hover:shadow-indigo-500/60 hover:scale-105">
                 Create Your First Reminder
                 <svg className="inline-block w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
-              </button>
+              </Link>
               <button className="px-8 py-4 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-900 dark:text-white rounded-full font-semibold text-lg shadow-lg border border-slate-200 dark:border-slate-700 transition-all duration-300 hover:shadow-xl hover:scale-105">
                 Watch Demo
               </button>
@@ -127,9 +129,9 @@ export default function Home() {
                 <p className="text-indigo-100 text-lg mb-8">
                   Create your first reminder in seconds
                 </p>
-                <button className="px-10 py-4 bg-white hover:bg-slate-50 text-indigo-600 rounded-full font-bold text-lg shadow-xl transition-all duration-300 hover:scale-105">
+                <Link href="/create" className="inline-block px-10 py-4 bg-white hover:bg-slate-50 text-indigo-600 rounded-full font-bold text-lg shadow-xl transition-all duration-300 hover:scale-105">
                   Let's Go →
-                </button>
+                </Link>
               </div>
             </div>
           </div>
