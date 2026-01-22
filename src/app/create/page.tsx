@@ -8,6 +8,7 @@ interface FormErrors {
   message?: string;
   phoneNumber?: string;
   dateTime?: string;
+  api?: string;
 }
 
 export default function CreateReminder() {
@@ -22,6 +23,8 @@ export default function CreateReminder() {
 
   const [errors, setErrors] = useState<FormErrors>({});
   const [touched, setTouched] = useState<{ [key: string]: boolean }>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
 
   useEffect(() => {
     // Detect user's timezone
@@ -92,8 +95,58 @@ export default function CreateReminder() {
       return;
     }
 
-    // TODO: Submit to backend
-    console.log("Form submitted:", formData);
+    setIsSubmitting(true);
+    setErrors({});
+
+    try {
+      const response = await fetch("http://localhost:8000/api/v1/reminders/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          title: formData.title,
+          message: formData.message,
+          phone_number: formData.phoneNumber,
+          date: formData.date,
+          time: formData.time,
+          timezone: formData.timezone,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.detail || "Failed to create reminder");
+      }
+
+      const data = await response.json();
+      console.log("Reminder created:", data);
+      
+      // Show success state
+      setSubmitSuccess(true);
+      
+      // Reset form after 2 seconds
+      setTimeout(() => {
+        setFormData({
+          title: "",
+          message: "",
+          phoneNumber: "",
+          date: "",
+          time: "",
+          timezone: formData.timezone,
+        });
+        setTouched({});
+        setSubmitSuccess(false);
+      }, 2000);
+      
+    } catch (error) {
+      console.error("Error creating reminder:", error);
+      setErrors({
+        api: error instanceof Error ? error.message : "Failed to create reminder. Please try again.",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleChange = (
@@ -384,12 +437,49 @@ export default function CreateReminder() {
             </p>
           </div>
 
+          {/* API Error Message */}
+          {errors.api && (
+            <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl">
+              <p className="text-sm text-red-600 dark:text-red-400 flex items-center">
+                <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                </svg>
+                {errors.api}
+              </p>
+            </div>
+          )}
+
+          {/* Success Message */}
+          {submitSuccess && (
+            <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl">
+              <p className="text-sm text-green-600 dark:text-green-400 flex items-center">
+                <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+                Reminder created successfully!
+              </p>
+            </div>
+          )}
+
           {/* Submit Button */}
           <button
             type="submit"
-            className="w-full py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-xl font-semibold text-lg shadow-lg shadow-indigo-500/30 transition-all duration-300 hover:shadow-xl hover:shadow-indigo-500/40 hover:scale-[1.02]"
+            disabled={isSubmitting}
+            className={`w-full py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-xl font-semibold text-lg shadow-lg shadow-indigo-500/30 transition-all duration-300 hover:shadow-xl hover:shadow-indigo-500/40 hover:scale-[1.02] ${
+              isSubmitting ? "opacity-50 cursor-not-allowed" : ""
+            }`}
           >
-            Create Reminder
+            {isSubmitting ? (
+              <span className="flex items-center justify-center">
+                <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Creating...
+              </span>
+            ) : (
+              "Create Reminder"
+            )}
           </button>
         </form>
 
