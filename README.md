@@ -71,26 +71,25 @@ npm start
 ```
 frontend/
 ├── src/
-│   ├── app/
-│   │   ├── page.tsx              # Landing page
-│   │   ├── layout.tsx            # Root layout with theme provider
-│   │   ├── globals.css           # Global styles
-│   │   ├── icon.tsx              # Dynamic favicon
-│   │   ├── apple-icon.tsx        # Apple touch icon
-│   │   ├── create/
-│   │   │   └── page.tsx          # Create reminder page
-│   │   ├── dashboard/
-│   │   │   └── page.tsx          # Dashboard with card/calendar views
-│   │   └── edit/
-│   │       └── [id]/
-│   │           └── page.tsx      # Edit reminder page
-│   └── components/
-│       ├── ThemeProvider.tsx     # Theme context provider
-│       └── ThemeToggle.tsx       # Theme toggle button
+│   └── app/
+│       ├── page.tsx              # Landing page
+│       ├── layout.tsx            # Root layout
+│       ├── globals.css           # Global styles
+│       ├── icon.tsx              # Dynamic favicon
+│       ├── apple-icon.tsx        # Apple touch icon
+│       ├── favicon.ico           # Favicon file
+│       ├── create/
+│       │   └── page.tsx          # Create reminder page
+│       ├── dashboard/
+│       │   └── page.tsx          # Dashboard with card/calendar views
+│       └── edit/
+│           └── [id]/
+│               └── page.tsx      # Edit reminder page
 ├── public/                       # Static assets
-├── tailwind.config.ts            # Tailwind configuration
+├── tailwind.config.ts            # Tailwind configuration with dark mode
 ├── next.config.ts                # Next.js configuration
-└── package.json                  # Dependencies
+├── package.json                  # Dependencies
+└── tsconfig.json                 # TypeScript configuration
 ```
 
 ## Available Pages
@@ -121,10 +120,9 @@ frontend/
 - Shows "Past due" for expired reminders
 
 ### Theme System
-- Light/dark mode toggle on all pages
-- Persisted in localStorage
-- No flash on page load
-- System preference detection
+- Light/dark mode toggle on all pages using Tailwind's dark mode
+- Configured with `darkMode: "class"` in tailwind.config.ts
+- Dark mode classes applied throughout the application
 
 ## Environment Variables
 
