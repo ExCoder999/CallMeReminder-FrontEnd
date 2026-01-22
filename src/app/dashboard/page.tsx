@@ -15,10 +15,12 @@ interface Reminder {
 }
 
 type ViewMode = "card" | "calendar";
+type StatusFilter = "all" | "pending" | "completed" | "failed";
 
 export default function Dashboard() {
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [viewMode, setViewMode] = useState<ViewMode>("card");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState(new Date());
@@ -71,9 +73,31 @@ export default function Dashboard() {
     }
   };
 
-  const upcomingReminders = reminders
+  // Filter reminders based on status
+  const getFilteredReminders = () => {
+    if (statusFilter === "all") {
+      return reminders;
+    }
+    return reminders.filter((r) => r.status === statusFilter);
+  };
+
+  const filteredReminders = getFilteredReminders();
+
+  const upcomingReminders = filteredReminders
     .filter((r) => new Date(r.reminder_datetime) > new Date())
     .sort((a, b) => new Date(a.reminder_datetime).getTime() - new Date(b.reminder_datetime).getTime());
+
+  // Get counts for each status
+  const getStatusCounts = () => {
+    return {
+      all: reminders.length,
+      pending: reminders.filter((r) => r.status === "pending").length,
+      completed: reminders.filter((r) => r.status === "completed").length,
+      failed: reminders.filter((r) => r.status === "failed").length,
+    };
+  };
+
+  const statusCounts = getStatusCounts();
 
   // Calendar functions
   const getDaysInMonth = (date: Date) => {
@@ -88,7 +112,7 @@ export default function Dashboard() {
   };
 
   const getRemindersForDate = (date: Date) => {
-    return reminders.filter((reminder) => {
+    return filteredReminders.filter((reminder) => {
       const reminderDate = new Date(reminder.reminder_datetime);
       return (
         reminderDate.getDate() === date.getDate() &&
@@ -382,6 +406,81 @@ export default function Dashboard() {
               Calendar
             </button>
           </div>
+        </div>
+
+        {/* Status Filter Badges */}
+        <div className="flex flex-wrap gap-3 mb-8">
+          <button
+            onClick={() => setStatusFilter("all")}
+            className={`px-5 py-2.5 rounded-full font-semibold text-sm transition-all ${
+              statusFilter === "all"
+                ? "bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-500/30"
+                : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600 hover:border-indigo-300 dark:hover:border-indigo-700"
+            }`}
+          >
+            All
+            <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${
+              statusFilter === "all"
+                ? "bg-white/20"
+                : "bg-slate-100 dark:bg-slate-700"
+            }`}>
+              {statusCounts.all}
+            </span>
+          </button>
+          
+          <button
+            onClick={() => setStatusFilter("pending")}
+            className={`px-5 py-2.5 rounded-full font-semibold text-sm transition-all ${
+              statusFilter === "pending"
+                ? "bg-blue-600 text-white shadow-lg shadow-blue-500/30"
+                : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600 hover:border-blue-300 dark:hover:border-blue-700"
+            }`}
+          >
+            Scheduled
+            <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${
+              statusFilter === "pending"
+                ? "bg-white/20"
+                : "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400"
+            }`}>
+              {statusCounts.pending}
+            </span>
+          </button>
+          
+          <button
+            onClick={() => setStatusFilter("completed")}
+            className={`px-5 py-2.5 rounded-full font-semibold text-sm transition-all ${
+              statusFilter === "completed"
+                ? "bg-green-600 text-white shadow-lg shadow-green-500/30"
+                : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600 hover:border-green-300 dark:hover:border-green-700"
+            }`}
+          >
+            Completed
+            <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${
+              statusFilter === "completed"
+                ? "bg-white/20"
+                : "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
+            }`}>
+              {statusCounts.completed}
+            </span>
+          </button>
+          
+          <button
+            onClick={() => setStatusFilter("failed")}
+            className={`px-5 py-2.5 rounded-full font-semibold text-sm transition-all ${
+              statusFilter === "failed"
+                ? "bg-red-600 text-white shadow-lg shadow-red-500/30"
+                : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600 hover:border-red-300 dark:hover:border-red-700"
+            }`}
+          >
+            Failed
+            <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${
+              statusFilter === "failed"
+                ? "bg-white/20"
+                : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400"
+            }`}>
+              {statusCounts.failed}
+            </span>
+          </button>
         </div>
 
         {/* Loading State */}
