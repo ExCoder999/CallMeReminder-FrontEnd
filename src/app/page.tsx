@@ -16,9 +16,14 @@ export default function Home() {
               RemindMe
             </span>
           </div>
-          <Link href="/create" className="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-full font-semibold shadow-lg shadow-indigo-500/30 transition-all duration-300 hover:shadow-xl hover:shadow-indigo-500/40 hover:scale-105">
-            Get Started
-          </Link>
+          <div className="flex items-center gap-4">
+            <Link href="/dashboard" className="text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 font-semibold transition-colors">
+              Dashboard
+            </Link>
+            <Link href="/create" className="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-full font-semibold shadow-lg shadow-indigo-500/30 transition-all duration-300 hover:shadow-xl hover:shadow-indigo-500/40 hover:scale-105">
+              Get Started
+            </Link>
+          </div>
         </nav>
       </header>
 
