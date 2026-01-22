@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 interface FormErrors {
   title?: string;
@@ -12,6 +13,7 @@ interface FormErrors {
 }
 
 export default function CreateReminder() {
+  const router = useRouter();
   const [formData, setFormData] = useState({
     title: "",
     message: "",
@@ -122,22 +124,13 @@ export default function CreateReminder() {
       const data = await response.json();
       console.log("Reminder created:", data);
       
-      // Show success state
+      // Show success state briefly before redirecting
       setSubmitSuccess(true);
       
-      // Reset form after 2 seconds
+      // Redirect to dashboard after 1 second
       setTimeout(() => {
-        setFormData({
-          title: "",
-          message: "",
-          phoneNumber: "",
-          date: "",
-          time: "",
-          timezone: formData.timezone,
-        });
-        setTouched({});
-        setSubmitSuccess(false);
-      }, 2000);
+        router.push("/dashboard");
+      }, 1000);
       
     } catch (error) {
       console.error("Error creating reminder:", error);
