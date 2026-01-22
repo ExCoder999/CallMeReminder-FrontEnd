@@ -5,7 +5,7 @@ A modern, beautiful reminder application built with Next.js 14+ that delivers sm
 ## Features
 
 ✨ **Beautiful UI/UX**
-- Modern gradient design with light/dark theme support
+- Modern gradient design with dark mode support
 - Responsive layout for all screen sizes
 - Smooth animations and transitions
 - Live countdown timers that update every second
@@ -21,11 +21,6 @@ A modern, beautiful reminder application built with Next.js 14+ that delivers sm
 - Automatic timezone detection
 - Store reminders in local timezone
 - Accurate countdown calculations
-
-🎨 **Theme Customization**
-- Light and dark mode support
-- Persisted theme preference
-- Smooth theme transitions
 
 ## Tech Stack
 
@@ -118,11 +113,6 @@ frontend/
 - Shows days, hours, minutes, seconds
 - Color-coded by urgency (gray → indigo → orange → red)
 - Shows "Past due" for expired reminders
-
-### Theme System
-- Light/dark mode toggle on all pages using Tailwind's dark mode
-- Configured with `darkMode: "class"` in tailwind.config.ts
-- Dark mode classes applied throughout the application
 
 ## Environment Variables
 
