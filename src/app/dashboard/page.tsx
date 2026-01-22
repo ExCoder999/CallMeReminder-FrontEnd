@@ -60,6 +60,61 @@ export default function Dashboard() {
     };
   };
 
+  const getTimeRemaining = (datetime: string) => {
+    const now = new Date();
+    const reminderDate = new Date(datetime);
+    const diffMs = reminderDate.getTime() - now.getTime();
+
+    if (diffMs < 0) {
+      return { text: "Past due", color: "text-red-600 dark:text-red-400", isPast: true };
+    }
+
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    const diffHours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+
+    if (diffDays > 0) {
+      return {
+        text: `in ${diffDays}d ${diffHours}h`,
+        color: "text-slate-600 dark:text-slate-400",
+        isPast: false
+      };
+    } else if (diffHours > 0) {
+      return {
+        text: `in ${diffHours}h ${diffMinutes}m`,
+        color: "text-indigo-600 dark:text-indigo-400",
+        isPast: false
+      };
+    } else {
+      return {
+        text: `in ${diffMinutes}m`,
+        color: "text-orange-600 dark:text-orange-400",
+        isPast: false
+      };
+    }
+  };
+
+  const deleteReminder = async (id: number) => {
+    if (!confirm("Are you sure you want to delete this reminder?")) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`http://localhost:8000/api/v1/reminders/${id}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to delete reminder");
+      }
+
+      // Remove from local state
+      setReminders((prev) => prev.filter((r) => r.id !== id));
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Failed to delete reminder");
+    }
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case "pending":
@@ -263,12 +318,13 @@ export default function Dashboard() {
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {upcomingReminders.map((reminder) => {
           const { date, time } = formatDateTime(reminder.reminder_datetime);
+          const timeRemaining = getTimeRemaining(reminder.reminder_datetime);
           return (
             <div
               key={reminder.id}
               className="group bg-white dark:bg-slate-800/50 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
             >
-              {/* Status Badge */}
+              {/* Header with Status and Actions */}
               <div className="flex items-center justify-between mb-4">
                 <span
                   className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(
@@ -277,11 +333,26 @@ export default function Dashboard() {
                 >
                   {reminder.status}
                 </span>
-                <button className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
-                  </svg>
-                </button>
+                <div className="flex gap-2">
+                  <Link
+                    href={`/edit/${reminder.id}`}
+                    className="text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                    title="Edit reminder"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                  </Link>
+                  <button
+                    onClick={() => deleteReminder(reminder.id)}
+                    className="text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+                    title="Delete reminder"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
               </div>
 
               {/* Title */}
@@ -294,8 +365,20 @@ export default function Dashboard() {
                 {reminder.message}
               </p>
 
+              {/* Countdown/Time Remaining */}
+              <div className={`mb-4 px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700`}>
+                <div className="flex items-center gap-2">
+                  <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span className={`text-sm font-semibold ${timeRemaining.color}`}>
+                    {timeRemaining.text}
+                  </span>
+                </div>
+              </div>
+
               {/* Date & Time */}
-              <div className="flex items-center gap-4 text-sm">
+              <div className="flex items-center gap-4 text-sm mb-3">
                 <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -311,7 +394,7 @@ export default function Dashboard() {
               </div>
 
               {/* Phone */}
-              <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-700">
+              <div className="pt-3 border-t border-slate-200 dark:border-slate-700">
                 <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
