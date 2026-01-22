@@ -1,36 +1,155 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RemindMe - Frontend
+
+A modern, beautiful reminder application built with Next.js 14+ that delivers smart reminders via phone calls.
+
+## Features
+
+✨ **Beautiful UI/UX**
+- Modern gradient design with light/dark theme support
+- Responsive layout for all screen sizes
+- Smooth animations and transitions
+- Live countdown timers that update every second
+
+📱 **Reminder Management**
+- Create reminders with title, message, phone number, date/time, and timezone
+- View reminders in card or calendar mode
+- Edit and delete existing reminders
+- Search reminders by title or message
+- Filter by status (All/Pending/Completed/Failed)
+
+🌍 **Timezone Support**
+- Automatic timezone detection
+- Store reminders in local timezone
+- Accurate countdown calculations
+
+🎨 **Theme Customization**
+- Light and dark mode support
+- Persisted theme preference
+- Smooth theme transitions
+
+## Tech Stack
+
+- **Framework:** Next.js 14+ (App Router)
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS
+- **UI:** Custom components with dark mode support
+- **State Management:** React Hooks (useState, useEffect)
+- **Routing:** Next.js App Router with dynamic routes
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 18+ installed
+- Backend server running on `http://localhost:8000`
+
+### Installation
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+3. Open [http://localhost:3000](http://localhost:3000) in your browser
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Build for Production
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
+
+## Project Structure
+
+```
+frontend/
+├── src/
+│   ├── app/
+│   │   ├── page.tsx              # Landing page
+│   │   ├── layout.tsx            # Root layout with theme provider
+│   │   ├── globals.css           # Global styles
+│   │   ├── icon.tsx              # Dynamic favicon
+│   │   ├── apple-icon.tsx        # Apple touch icon
+│   │   ├── create/
+│   │   │   └── page.tsx          # Create reminder page
+│   │   ├── dashboard/
+│   │   │   └── page.tsx          # Dashboard with card/calendar views
+│   │   └── edit/
+│   │       └── [id]/
+│   │           └── page.tsx      # Edit reminder page
+│   └── components/
+│       ├── ThemeProvider.tsx     # Theme context provider
+│       └── ThemeToggle.tsx       # Theme toggle button
+├── public/                       # Static assets
+├── tailwind.config.ts            # Tailwind configuration
+├── next.config.ts                # Next.js configuration
+└── package.json                  # Dependencies
+```
+
+## Available Pages
+
+- `/` - Landing page with features and CTAs
+- `/create` - Create new reminder with form validation
+- `/dashboard` - View and manage reminders (card/calendar mode)
+- `/edit/[id]` - Edit existing reminder
+
+## Key Features
+
+### Form Validation
+- Required field validation
+- Phone number format validation (with country code)
+- Future date/time validation
+- Real-time error messages
+
+### Dashboard Views
+- **Card View:** Grid layout with status badges and action buttons
+- **Calendar View:** Monthly calendar with reminders displayed on dates
+- **Status Filters:** All, Pending, Completed, Failed
+- **Search:** Filter by title or message
+
+### Live Countdown
+- Updates every second
+- Shows days, hours, minutes, seconds
+- Color-coded by urgency (gray → indigo → orange → red)
+- Shows "Past due" for expired reminders
+
+### Theme System
+- Light/dark mode toggle on all pages
+- Persisted in localStorage
+- No flash on page load
+- System preference detection
+
+## Environment Variables
+
+No environment variables needed for frontend. Backend API URL is hardcoded to `http://localhost:8000`.
+
+For production, update API URLs in:
+- `src/app/create/page.tsx`
+- `src/app/dashboard/page.tsx`
+- `src/app/edit/[id]/page.tsx`
 
 ## Learn More
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- [Next.js Documentation](https://nextjs.org/docs)
+- [Tailwind CSS](https://tailwindcss.com/docs)
+- [TypeScript](https://www.typescriptlang.org/docs/)
 
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The easiest way to deploy is using [Vercel](https://vercel.com):
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Push your code to GitHub
+2. Import the project in Vercel
+3. Configure environment variables if needed
+4. Deploy!
+
+## License
+
+MIT
